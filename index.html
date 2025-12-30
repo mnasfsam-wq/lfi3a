@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Lfi3a Editor | محرر اللفيعة</title>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: 'Courier New', Courier, monospace; padding: 20px; }
+        .container { max-width: 900px; margin: auto; }
+        #editor { width: 100%; height: 300px; background: #1e293b; color: #38bdf8; border: 2px solid #334155; padding: 15px; font-size: 18px; border-radius: 8px; outline: none; }
+        button { background: #22c55e; color: white; border: none; padding: 10px 25px; font-size: 18px; cursor: pointer; border-radius: 5px; margin-top: 10px; font-weight: bold; }
+        button:hover { background: #16a34a; }
+        #output { background: #000; color: #00ff00; padding: 15px; border-radius: 8px; margin-top: 20px; min-height: 100px; white-space: pre-wrap; border-left: 5px solid #22c55e; }
+        .info { color: #94a3b8; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🐍 محرر لغة اللفيعة (Lfi3a)</h1>
+    <p class="info">صناعة: <b>مسلم مناصف</b></p>
+    
+    <textarea id="editor" placeholder="كتب كود اللفيعة هنا..."></textarea>
+    <br>
+    <button onclick="runLfi3a()">طليق الكود (Run)</button>
+
+    <h3>النتيجة (L'kharja):</h3>
+    <div id="output"></div>
+</div>
+
+<script>
+function runLfi3a() {
+    let code = document.getElementById('editor').value;
+    let output = document.getElementById('output');
+    output.innerText = ""; // مسح النتائج القديمة
+
+    try {
+        // تحويل أوامر اللفيعة إلى JavaScript
+        let translated = code
+            .replace(/kteb\((.*?)\)/g, 'output.innerText += $1 + "\\n";') // kteb
+            .replace(/dir\s+(\w+)\s+=\s+(.*?);/g, 'let $1 = $2;') // dir (variable)
+            .replace(/ila\s*\((.*?)\)\s*{/g, 'if($1) {') // ila (if)
+            .replace(/e_lla\s*{/g, 'else {') // e_lla (else)
+            .replace(/3awd\s*\((.*?)\)\s*{/g, 'for(let i=0; i<$1; i++) {') // 3awd (loop)
+            .replace(/zid\((.*?)\)/g, '($1)++') // zid (increment)
+            .replace(/sed/g, '}'); // sed (end)
+
+        eval(translated);
+    } catch (err) {
+        output.innerText = "Error f'l-code: " + err.message;
+    }
+}
+</script>
+
+</body>
+</html>
